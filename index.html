@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>唱盤幾何視覺模擬</title>
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [["\\(", "\\)"]],
+          displayMath: [["\\[", "\\]"]]
+        },
+        startup: {
+          typeset: false
+        }
+      };
+    </script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-label="唱盤幾何模擬畫布">
+        <div class="canvas-header">
+          <div>
+            <h1>唱盤幾何視覺模擬</h1>
+          </div>
+          <div class="status-strip" aria-live="polite">
+            <span id="statusLabel">幾何狀態</span>
+            <strong id="statusValue">--</strong>
+          </div>
+        </div>
+
+        <div class="simulation-frame">
+          <canvas id="geometryCanvas" width="1100" height="840"></canvas>
+          <div class="legend" aria-label="圖例">
+            <span><i class="tonearm"></i>唱臂</span>
+            <span><i class="cartridge"></i>唱頭軸線</span>
+            <span><i class="tangent"></i>切線</span>
+            <span><i class="null-a"></i>A 零點</span>
+            <span><i class="null-b"></i>B 零點</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="control-panel" aria-label="參數與計算">
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>參數</h2>
+            <button type="button" id="resetButton" class="icon-button" aria-label="重設預設值" title="重設預設值">↺</button>
+          </div>
+
+          <label class="field">
+            <span>有效長 L</span>
+            <div class="input-row">
+              <input id="effectiveLength" type="number" min="180" max="330" step="0.1" value="233">
+              <small>mm</small>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>超距 O</span>
+            <div class="input-row">
+              <input id="overhang" type="number" min="0" max="40" step="0.1" value="17.8">
+              <small>mm</small>
+            </div>
+          </label>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>A 點</span>
+              <div class="input-row">
+                <input id="nullA" type="number" min="45" max="100" step="0.1" value="66">
+                <small>mm</small>
+              </div>
+            </label>
+            <label class="field">
+              <span>B 點</span>
+              <div class="input-row">
+                <input id="nullB" type="number" min="90" max="150" step="0.1" value="120.9">
+                <small>mm</small>
+              </div>
+            </label>
+          </div>
+
+          <label class="field range-field">
+            <span>唱臂位置：針尖半徑 <strong id="radiusReadout">96.0 mm</strong></span>
+            <input id="grooveRadius" type="range" min="56" max="146" step="0.1" value="96">
+          </label>
+
+          <label class="toggle-row">
+            <input id="showProcess" type="checkbox" checked>
+            <span>顯示補償角計算輔助線</span>
+          </label>
+        </section>
+
+        <section class="panel-section">
+          <h2>即時計算</h2>
+          <dl class="metrics">
+            <div>
+              <dt>安裝距離 d</dt>
+              <dd id="mountDistance">--</dd>
+            </div>
+            <div>
+              <dt>補償角 alpha</dt>
+              <dd id="offsetAngle">--</dd>
+            </div>
+            <div>
+              <dt>目前半徑理想角 gamma(r)</dt>
+              <dd id="radiusAngle">--</dd>
+            </div>
+            <div>
+              <dt>目前循跡誤差 epsilon</dt>
+              <dd id="trackingError">--</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel-section process-section">
+          <h2>補償角計算過程</h2>
+          <div class="formula-stack" id="formulaStack"></div>
+        </section>
+      </aside>
+    </main>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <script defer src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,411 @@
+:root {
+  color-scheme: light;
+  --bg: #f5f2eb;
+  --panel: #ffffff;
+  --panel-soft: #f9f7f2;
+  --ink: #202020;
+  --muted: #69665f;
+  --line: #d7d0c4;
+  --line-strong: #9a9286;
+  --accent: #0f7b75;
+  --accent-dark: #075d58;
+  --tonearm: #20242b;
+  --cartridge: #d94343;
+  --tangent: #1e71b8;
+  --null-a: #e5a100;
+  --null-b: #6f57c9;
+  --danger: #bf3838;
+  --good: #16724d;
+  font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(15, 123, 117, 0.12), transparent 30rem),
+    linear-gradient(135deg, #fbfaf6 0%, var(--bg) 48%, #ece6db 100%);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 410px);
+  gap: 20px;
+  width: min(1520px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.workspace,
+.control-panel {
+  min-width: 0;
+}
+
+.canvas-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.55rem, 2.3vw, 2.45rem);
+  font-weight: 760;
+  line-height: 1.08;
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: 720;
+}
+
+.canvas-header p {
+  max-width: 760px;
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.status-strip {
+  display: grid;
+  gap: 4px;
+  min-width: 160px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.74);
+}
+
+.status-strip span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.status-strip strong {
+  color: var(--accent-dark);
+  font-size: 1.05rem;
+}
+
+.simulation-frame {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - 132px);
+  border: 1px solid var(--line);
+  background: #fcfbf7;
+}
+
+#geometryCanvas {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 132px);
+  min-height: 620px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.legend {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 10px;
+  border: 1px solid rgba(215, 208, 196, 0.9);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.legend i {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  border-radius: 99px;
+}
+
+.legend .tonearm {
+  background: var(--tonearm);
+}
+
+.legend .cartridge {
+  background: var(--cartridge);
+}
+
+.legend .tangent {
+  background: var(--tangent);
+}
+
+.legend .null-a {
+  background: var(--null-a);
+}
+
+.legend .null-b {
+  background: var(--null-b);
+}
+
+.control-panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.panel-section {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 16px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  background: var(--panel-soft);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.field span,
+.toggle-row {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-row small {
+  color: var(--muted);
+}
+
+input[type="number"] {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 8px 10px;
+  color: var(--ink);
+}
+
+input[type="number"]:focus,
+input[type="range"]:focus-visible,
+.icon-button:focus-visible {
+  outline: 2px solid rgba(15, 123, 117, 0.28);
+  outline-offset: 2px;
+}
+
+.range-field {
+  margin-top: 16px;
+}
+
+.range-field strong {
+  color: var(--ink);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.toggle-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.metrics {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+
+.metrics div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ebe5db;
+}
+
+.metrics div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.metrics dt {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.metrics dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 720;
+  text-align: right;
+}
+
+.process-section {
+  max-height: calc(100vh - 444px);
+  min-height: 260px;
+  overflow: auto;
+}
+
+.formula-stack {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.formula-card {
+  display: grid;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid #e4ddd2;
+  background: var(--panel-soft);
+}
+
+.formula-card strong {
+  font-size: 0.9rem;
+}
+
+.formula-latex {
+  overflow-x: auto;
+  color: #2b2b2b;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  padding: 2px 0;
+}
+
+.formula-card small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.formula-card.warning {
+  border-color: rgba(191, 56, 56, 0.38);
+  background: #fff7f4;
+}
+
+.formula-card.ok {
+  border-color: rgba(22, 114, 77, 0.32);
+  background: #f3fbf5;
+}
+
+@media (max-width: 1080px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .simulation-frame {
+    min-height: 560px;
+  }
+
+  #geometryCanvas {
+    height: 560px;
+    min-height: 560px;
+  }
+
+  .process-section {
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .canvas-header {
+    display: grid;
+  }
+
+  .status-strip {
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 1.48rem;
+  }
+
+  .simulation-frame,
+  #geometryCanvas {
+    min-height: 480px;
+    height: 480px;
+  }
+
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .legend {
+    position: static;
+    border-width: 1px 0 0;
+  }
+}
