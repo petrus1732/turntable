@@ -49,21 +49,34 @@
             <button type="button" id="resetButton" class="icon-button" aria-label="重設預設值" title="重設預設值">↺</button>
           </div>
 
-          <label class="field">
-            <span>有效長 L</span>
-            <div class="input-row">
-              <input id="effectiveLength" type="number" min="180" max="330" step="0.1" value="233">
-              <small>mm</small>
-            </div>
-          </label>
+          <fieldset class="segmented-control" aria-label="基準輸入">
+            <legend>基準輸入</legend>
+            <label>
+              <input type="radio" name="parameterMode" value="length" checked>
+              <span>有效長 L</span>
+            </label>
+            <label>
+              <input type="radio" name="parameterMode" value="distance">
+              <span>安裝距離 d</span>
+            </label>
+          </fieldset>
 
-          <label class="field">
-            <span>超距 O</span>
-            <div class="input-row">
-              <input id="overhang" type="number" min="0" max="40" step="0.1" value="17.8">
-              <small>mm</small>
-            </div>
-          </label>
+          <div class="field-grid">
+            <label class="field">
+              <span>有效長 L</span>
+              <div class="input-row">
+                <input id="effectiveLength" type="number" min="180" max="330" step="0.001" value="233">
+                <small>mm</small>
+              </div>
+            </label>
+            <label class="field">
+              <span>安裝距離 d</span>
+              <div class="input-row">
+                <input id="mountingDistance" type="number" min="150" max="330" step="0.001" value="215.197">
+                <small>mm</small>
+              </div>
+            </label>
+          </div>
 
           <div class="field-grid">
             <label class="field">
@@ -82,6 +95,19 @@
             </label>
           </div>
 
+          <label class="field">
+            <span>超距 O</span>
+            <div class="input-row">
+              <input id="overhang" type="number" min="0" max="60" step="0.001" value="17.803">
+              <small>mm</small>
+            </div>
+          </label>
+
+          <label class="toggle-row">
+            <input id="useIdealOverhang" type="checkbox" checked>
+            <span>超距使用 A/B 與基準輸入推導的理想值</span>
+          </label>
+
           <label class="field range-field">
             <span>唱臂位置：針尖半徑 <strong id="radiusReadout">96.0 mm</strong></span>
             <input id="grooveRadius" type="range" min="56" max="146" step="0.1" value="96">
@@ -97,8 +123,16 @@
           <h2>即時計算</h2>
           <dl class="metrics">
             <div>
+              <dt>有效長 L</dt>
+              <dd id="effectiveLengthMetric">--</dd>
+            </div>
+            <div>
               <dt>安裝距離 d</dt>
               <dd id="mountDistance">--</dd>
+            </div>
+            <div>
+              <dt>超距 O</dt>
+              <dd id="overhangMetric">--</dd>
             </div>
             <div>
               <dt>補償角 alpha</dt>

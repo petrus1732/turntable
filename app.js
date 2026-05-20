@@ -1,6 +1,9 @@
 const defaults = {
+  parameterMode: "length",
   effectiveLength: 233,
-  overhang: 17.8,
+  mountingDistance: 215.197,
+  overhang: 17.803,
+  useIdealOverhang: true,
   nullA: 66,
   nullB: 120.9,
   grooveRadius: 96,
@@ -15,15 +18,20 @@ const record = {
 
 const els = {
   canvas: document.getElementById("geometryCanvas"),
+  parameterModes: Array.from(document.querySelectorAll('input[name="parameterMode"]')),
   effectiveLength: document.getElementById("effectiveLength"),
+  mountingDistance: document.getElementById("mountingDistance"),
   overhang: document.getElementById("overhang"),
+  useIdealOverhang: document.getElementById("useIdealOverhang"),
   nullA: document.getElementById("nullA"),
   nullB: document.getElementById("nullB"),
   grooveRadius: document.getElementById("grooveRadius"),
   radiusReadout: document.getElementById("radiusReadout"),
   showProcess: document.getElementById("showProcess"),
   resetButton: document.getElementById("resetButton"),
+  effectiveLengthMetric: document.getElementById("effectiveLengthMetric"),
   mountDistance: document.getElementById("mountDistance"),
+  overhangMetric: document.getElementById("overhangMetric"),
   offsetAngle: document.getElementById("offsetAngle"),
   radiusAngle: document.getElementById("radiusAngle"),
   trackingError: document.getElementById("trackingError"),
@@ -82,9 +90,13 @@ function point(x, y) {
 }
 
 function getValues() {
+  const parameterMode = els.parameterModes.find((input) => input.checked)?.value || defaults.parameterMode;
   return {
+    parameterMode,
     effectiveLength: numberFromInput(els.effectiveLength),
+    mountingDistance: numberFromInput(els.mountingDistance),
     overhang: numberFromInput(els.overhang),
+    useIdealOverhang: els.useIdealOverhang.checked,
     nullA: numberFromInput(els.nullA),
     nullB: numberFromInput(els.nullB),
     grooveRadius: numberFromInput(els.grooveRadius),
@@ -110,19 +122,32 @@ function stylusFromRadius(radius, mountingDistance, effectiveLength) {
 }
 
 function calculate(values) {
-  const L = values.effectiveLength;
-  const O = values.overhang;
+  const mode = values.parameterMode;
+  const sourceL = values.effectiveLength;
+  const sourceD = values.mountingDistance;
+  const manualO = values.overhang;
   const A = values.nullA;
   const B = values.nullB;
   const r = values.grooveRadius;
-  const d = L - O;
   const sortedA = Math.min(A, B);
   const sortedB = Math.max(A, B);
-  const alphaRaw = (A + B) / (2 * L);
-  const idealDistanceSquared = L * L - A * B;
+  const product = A * B;
+  const idealDistanceSquared = sourceL * sourceL - product;
+  const idealDistanceFromLength = idealDistanceSquared > 0 ? Math.sqrt(idealDistanceSquared) : null;
+  const idealLengthSquared = sourceD * sourceD + product;
+  const idealLengthFromDistance = idealLengthSquared > 0 ? Math.sqrt(idealLengthSquared) : null;
+  const idealL = mode === "distance" ? idealLengthFromDistance : sourceL;
+  const idealD = mode === "distance" ? sourceD : idealDistanceFromLength;
+  const idealOverhang = Number.isFinite(idealL) && Number.isFinite(idealD) ? idealL - idealD : null;
+  const L = mode === "distance"
+    ? (values.useIdealOverhang ? idealLengthFromDistance : sourceD + manualO)
+    : sourceL;
+  const d = mode === "length"
+    ? (values.useIdealOverhang ? idealDistanceFromLength : sourceL - manualO)
+    : sourceD;
+  const O = Number.isFinite(L) && Number.isFinite(d) ? L - d : NaN;
+  const alphaRaw = Number.isFinite(L) ? (A + B) / (2 * L) : NaN;
   const alpha = alphaRaw >= -1 && alphaRaw <= 1 ? Math.asin(alphaRaw) : null;
-  const idealDistance = idealDistanceSquared > 0 ? Math.sqrt(idealDistanceSquared) : null;
-  const idealOverhang = idealDistance === null ? null : L - idealDistance;
   const gamma = gammaAtRadius(r, d, L);
   const alphaA = gammaAtRadius(A, d, L);
   const alphaB = gammaAtRadius(B, d, L);
@@ -132,6 +157,7 @@ function calculate(values) {
   ].every(Number.isFinite) && L > 0 && d > 0 && A > 0 && B > 0 && r > 0 && alpha !== null;
 
   return {
+    mode,
     L,
     O,
     A,
@@ -140,10 +166,16 @@ function calculate(values) {
     sortedB,
     r,
     d,
+    sourceL,
+    sourceD,
+    manualO,
     alphaRaw,
     alpha,
-    idealDistance,
+    idealL,
+    idealD,
+    idealDistance: idealD,
     idealOverhang,
+    useIdealOverhang: values.useIdealOverhang,
     gamma,
     alphaA,
     alphaB,
@@ -812,8 +844,27 @@ function setStatus(calc) {
   }
 }
 
+function syncControls(calc) {
+  els.effectiveLength.disabled = calc.mode === "distance";
+  els.mountingDistance.disabled = calc.mode === "length";
+  els.overhang.disabled = calc.useIdealOverhang;
+
+  if (calc.mode === "length" && Number.isFinite(calc.d)) {
+    els.mountingDistance.value = fmt(calc.d, 3);
+  }
+  if (calc.mode === "distance" && Number.isFinite(calc.L)) {
+    els.effectiveLength.value = fmt(calc.L, 3);
+  }
+  if (calc.useIdealOverhang && Number.isFinite(calc.O)) {
+    els.overhang.value = fmt(calc.O, 3);
+  }
+}
+
 function updateMetrics(calc) {
+  syncControls(calc);
+  setMetric(els.effectiveLengthMetric, fmtMm(calc.L, 2));
   setMetric(els.mountDistance, fmtMm(calc.d, 2));
+  setMetric(els.overhangMetric, fmtMm(calc.O, 3));
   setMetric(els.offsetAngle, calc.alpha === null ? "--" : fmtDeg(calc.alpha, 2));
   setMetric(els.radiusAngle, calc.gamma === null ? "--" : fmtDeg(calc.gamma, 2));
   setMetric(els.trackingError, calc.trackingError === null ? "--" : `${fmt(toDeg(calc.trackingError), 2)} deg`);
@@ -869,28 +920,50 @@ function updateFormulaStack(calc) {
   }
 
   const overhangDelta = calc.idealOverhang === null ? null : calc.O - calc.idealOverhang;
+  const usingLengthSource = calc.mode === "length";
   addFormulaCard(
-    "1. 由有效長與超距得到安裝距離",
-    `\\[
-      d = L - O = ${fmt(calc.L, 2)} - ${fmt(calc.O, 2)} = ${fmt(calc.d, 2)}\\,\\mathrm{mm}
-    \\]`,
-    "安裝距離是中心軸到唱臂轉軸的距離，也是畫面中的水平基準線。"
-  );
-
-  addFormulaCard(
-    "2. A/B 零點要求的理想安裝距離",
-    calc.idealDistance === null
-      ? "\\[d_0 = \\sqrt{L^2 - AB}\\quad \\text{無實數解}\\]"
-      : `\\[
+    usingLengthSource ? "1. 由有效長 L 推導理想安裝距離" : "1. 由安裝距離 d 推導理想有效長",
+    calc.idealOverhang === null
+      ? (usingLengthSource
+        ? "\\[d_0 = \\sqrt{L^2 - AB}\\quad \\text{無實數解}\\]"
+        : "\\[L_0 = \\sqrt{d^2 + AB}\\quad \\text{無實數解}\\]")
+      : (usingLengthSource
+        ? `\\[
         \\begin{aligned}
           d_0 &= \\sqrt{L^2 - AB} = ${fmt(calc.idealDistance, 3)}\\,\\mathrm{mm} \\\\
           O_0 &= L - d_0 = ${fmt(calc.idealOverhang, 3)}\\,\\mathrm{mm}
         \\end{aligned}
-      \\]`,
+      \\]`
+        : `\\[
+        \\begin{aligned}
+          L_0 &= \\sqrt{d^2 + AB} = ${fmt(calc.idealL, 3)}\\,\\mathrm{mm} \\\\
+          O_0 &= L_0 - d = ${fmt(calc.idealOverhang, 3)}\\,\\mathrm{mm}
+        \\end{aligned}
+      \\]`),
     calc.idealOverhang === null
-      ? "目前 A*B 大於 L^2，無法形成同時通過 A/B 的兩零點幾何。"
-      : `對應理想超距 O0 = L - d0 = ${fmt(calc.idealOverhang, 3)} mm；目前差值為 ${fmt(overhangDelta, 3)} mm。`,
+      ? "目前基準輸入與 A/B 無法形成同時通過兩零點的理想幾何。"
+      : `兩零點條件可整理為 L^2 - d^2 = AB；目前超距相對理想值差 ${fmt(overhangDelta, 3)} mm。`,
     calc.idealOverhang !== null && Math.abs(overhangDelta) < 0.25 ? "ok" : "warning"
+  );
+
+  addFormulaCard(
+    calc.useIdealOverhang ? "2. 目前採用理想超距" : "2. 目前採用手動超距",
+    usingLengthSource
+      ? `\\[
+        \\begin{aligned}
+          O &= ${calc.useIdealOverhang ? "O_0" : "O_{\\mathrm{manual}}"} = ${fmt(calc.O, 3)}\\,\\mathrm{mm} \\\\
+          d &= L - O = ${fmt(calc.L, 3)} - ${fmt(calc.O, 3)} = ${fmt(calc.d, 3)}\\,\\mathrm{mm}
+        \\end{aligned}
+      \\]`
+      : `\\[
+        \\begin{aligned}
+          O &= ${calc.useIdealOverhang ? "O_0" : "O_{\\mathrm{manual}}"} = ${fmt(calc.O, 3)}\\,\\mathrm{mm} \\\\
+          L &= d + O = ${fmt(calc.d, 3)} + ${fmt(calc.O, 3)} = ${fmt(calc.L, 3)}\\,\\mathrm{mm}
+        \\end{aligned}
+      \\]`,
+    calc.useIdealOverhang
+      ? "勾選理想超距時，實際幾何會直接使用 A/B 與基準輸入推導出的 O0。"
+      : "取消勾選時，實際幾何使用手動超距；A/B 可能不再同時是零循跡誤差點。"
   );
 
   addFormulaCard(
@@ -980,8 +1053,13 @@ function syncRadiusFromPointer(event) {
 }
 
 function resetDefaults() {
+  els.parameterModes.forEach((input) => {
+    input.checked = input.value === defaults.parameterMode;
+  });
   els.effectiveLength.value = defaults.effectiveLength;
+  els.mountingDistance.value = defaults.mountingDistance;
   els.overhang.value = defaults.overhang;
+  els.useIdealOverhang.checked = defaults.useIdealOverhang;
   els.nullA.value = defaults.nullA;
   els.nullB.value = defaults.nullB;
   els.grooveRadius.value = defaults.grooveRadius;
@@ -989,8 +1067,9 @@ function resetDefaults() {
   render();
 }
 
-[els.effectiveLength, els.overhang, els.nullA, els.nullB, els.grooveRadius, els.showProcess].forEach((el) => {
+[...els.parameterModes, els.effectiveLength, els.mountingDistance, els.overhang, els.useIdealOverhang, els.nullA, els.nullB, els.grooveRadius, els.showProcess].forEach((el) => {
   el.addEventListener("input", render);
+  el.addEventListener("change", render);
 });
 
 els.resetButton.addEventListener("click", resetDefaults);

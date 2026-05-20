@@ -190,6 +190,54 @@ h2 {
   margin-bottom: 14px;
 }
 
+.segmented-control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.segmented-control legend {
+  grid-column: 1 / -1;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.segmented-control label {
+  min-width: 0;
+}
+
+.segmented-control input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented-control span {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  background: var(--panel-soft);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.segmented-control input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.segmented-control input:focus-visible + span {
+  outline: 2px solid rgba(15, 123, 117, 0.28);
+  outline-offset: 2px;
+}
+
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -242,6 +290,12 @@ input[type="number"] {
   background: #fff;
   padding: 8px 10px;
   color: var(--ink);
+}
+
+input[type="number"]:disabled {
+  border-color: #e5ded4;
+  background: #f5f2eb;
+  color: #777168;
 }
 
 input[type="number"]:focus,
