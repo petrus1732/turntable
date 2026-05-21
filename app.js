@@ -118,7 +118,7 @@ function stylusFromRadius(radius, mountingDistance, effectiveLength) {
     (2 * mountingDistance);
   const ySquared = radius * radius - x * x;
   if (ySquared < -0.001) return null;
-  return point(x, Math.sqrt(Math.max(0, ySquared)));
+  return point(x, -Math.sqrt(Math.max(0, ySquared)));
 }
 
 function calculate(values) {
@@ -744,9 +744,9 @@ function drawTonearm(calc) {
   if (!stylus) return;
 
   const radialAngle = Math.atan2(stylus.y, stylus.x);
-  const tangentAngle = radialAngle - Math.PI / 2;
+  const tangentAngle = radialAngle + Math.PI / 2;
   const armAxisAngle = Math.atan2(pivot.y - stylus.y, pivot.x - stylus.x);
-  const cartridgeAngle = calc.alpha === null ? tangentAngle : armAxisAngle + calc.alpha;
+  const cartridgeAngle = calc.alpha === null ? tangentAngle : armAxisAngle - calc.alpha;
   const error = angleDiff(tangentAngle, cartridgeAngle);
 
   strokeCircle(spindle, calc.r, "rgba(15, 123, 117, 0.34)", 2);
